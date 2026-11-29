@@ -1,25 +1,25 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react";
 
 import type {
   FormEvent as ReactFormEvent,
   PointerEvent as ReactPointerEvent,
-} from "react"
+} from "react";
 
-import { motion } from "motion/react"
+import { motion, useReducedMotion } from "motion/react";
 
-import { gsap } from "gsap"
+import { gsap } from "gsap";
 
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import * as THREE from "three"
+import * as THREE from "three";
 
-import type { Swiper as SwiperInstance } from "swiper"
+import type { Swiper as SwiperInstance } from "swiper";
 
-import { FreeMode } from "swiper/modules"
+import { FreeMode } from "swiper/modules";
 
-import { Swiper, SwiperSlide } from "swiper/react"
+import { Swiper, SwiperSlide } from "swiper/react";
 
-import ParticlePortrait from "./components/ParticlePortrait.tsx"
+import ParticlePortrait from "./components/ParticlePortrait.tsx";
 
 import {
   ArrowDownRight,
@@ -31,11 +31,11 @@ import {
   ExternalLink,
   Menu,
   X,
-} from "lucide-react"
+} from "lucide-react";
 
-import "swiper/css"
+import "swiper/css";
 
-import "../styles/portfolio.css"
+import "../styles/portfolio.css";
 
 const skills = [
   "UI/UX Design",
@@ -65,9 +65,15 @@ const skills = [
   "Git",
 
   "Figma",
-]
+];
 
-gsap.registerPlugin(ScrollTrigger)
+const heroTitleLines = [
+  ["UI/UX", "DEVELOPER", "&"],
+
+  ["WEB", "DESIGNER"],
+];
+
+gsap.registerPlugin(ScrollTrigger);
 
 function InstagramIcon() {
   return (
@@ -90,24 +96,24 @@ function InstagramIcon() {
       <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
     </svg>
-  )
+  );
 }
 
 function DottedPlane() {
-  const mountRef = useRef<HTMLDivElement>(null)
+  const mountRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const mount = mountRef.current
+    const mount = mountRef.current;
 
-    if (!mount) return
+    if (!mount) return;
 
-    const canvas = document.createElement("canvas")
+    const canvas = document.createElement("canvas");
 
-    const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl")
+    const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
 
-    if (!context) return
+    if (!context) return;
 
-    let renderer: THREE.WebGLRenderer
+    let renderer: THREE.WebGLRenderer;
 
     try {
       renderer = new THREE.WebGLRenderer({
@@ -120,36 +126,36 @@ function DottedPlane() {
         antialias: false,
 
         powerPreference: "low-power",
-      })
+      });
     } catch {
-      return
+      return;
     }
 
-    const scene = new THREE.Scene()
+    const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
 
-    camera.position.z = 6
+    camera.position.z = 6;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
 
-    renderer.setClearColor(0x000000, 0)
+    renderer.setClearColor(0x000000, 0);
 
-    mount.appendChild(renderer.domElement)
+    mount.appendChild(renderer.domElement);
 
-    const points: number[] = []
+    const points: number[] = [];
 
     for (let y = -2.3; y <= 2.3; y += 0.44) {
-      for (let x = -2.3; x <= 2.3; x += 0.44) points.push(x, y, 0)
+      for (let x = -2.3; x <= 2.3; x += 0.44) points.push(x, y, 0);
     }
 
-    const geometry = new THREE.BufferGeometry()
+    const geometry = new THREE.BufferGeometry();
 
     geometry.setAttribute(
       "position",
 
       new THREE.Float32BufferAttribute(points, 3),
-    )
+    );
 
     const material = new THREE.PointsMaterial({
       color: 0xe9e9ed,
@@ -157,102 +163,102 @@ function DottedPlane() {
       size: 0.075,
 
       sizeAttenuation: true,
-    })
+    });
 
-    const plane = new THREE.Points(geometry, material)
+    const plane = new THREE.Points(geometry, material);
 
-    plane.rotation.z = -0.18
+    plane.rotation.z = -0.18;
 
-    scene.add(plane)
+    scene.add(plane);
 
     const resize = () => {
-      const { width, height } = mount.getBoundingClientRect()
+      const { width, height } = mount.getBoundingClientRect();
 
-      renderer.setSize(width, height)
+      renderer.setSize(width, height);
 
-      camera.aspect = width / height
+      camera.aspect = width / height;
 
-      camera.updateProjectionMatrix()
-    }
+      camera.updateProjectionMatrix();
+    };
 
-    resize()
+    resize();
 
-    let frame = 0
+    let frame = 0;
 
-    let isVisible = true
+    let isVisible = true;
 
-    let isPageVisible = !document.hidden
+    let isPageVisible = !document.hidden;
 
-    let lastRender = 0
+    let lastRender = 0;
 
     const animate = (time: number) => {
-      frame = 0
+      frame = 0;
 
-      if (!isVisible || !isPageVisible) return
+      if (!isVisible || !isPageVisible) return;
 
       if (time - lastRender >= 1000 / 30) {
-        plane.rotation.z -= 0.00035
+        plane.rotation.z -= 0.00035;
 
-        renderer.render(scene, camera)
+        renderer.render(scene, camera);
 
-        lastRender = time
+        lastRender = time;
       }
 
-      frame = requestAnimationFrame(animate)
-    }
+      frame = requestAnimationFrame(animate);
+    };
 
-    frame = requestAnimationFrame(animate)
+    frame = requestAnimationFrame(animate);
 
-    window.addEventListener("resize", resize)
+    window.addEventListener("resize", resize);
 
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
-        isVisible = entry.isIntersecting
+        isVisible = entry.isIntersecting;
 
         if (isVisible && isPageVisible && !frame) {
-          frame = requestAnimationFrame(animate)
+          frame = requestAnimationFrame(animate);
         }
       },
 
       { rootMargin: "100px" },
-    )
+    );
 
-    visibilityObserver.observe(mount)
+    visibilityObserver.observe(mount);
 
     const onVisibilityChange = () => {
-      isPageVisible = !document.hidden
+      isPageVisible = !document.hidden;
 
       if (isPageVisible && isVisible && !frame) {
-        frame = requestAnimationFrame(animate)
+        frame = requestAnimationFrame(animate);
       }
-    }
+    };
 
-    document.addEventListener("visibilitychange", onVisibilityChange)
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
-      cancelAnimationFrame(frame)
+      cancelAnimationFrame(frame);
 
-      window.removeEventListener("resize", resize)
+      window.removeEventListener("resize", resize);
 
-      document.removeEventListener("visibilitychange", onVisibilityChange)
+      document.removeEventListener("visibilitychange", onVisibilityChange);
 
-      visibilityObserver.disconnect()
+      visibilityObserver.disconnect();
 
-      geometry.dispose()
+      geometry.dispose();
 
-      material.dispose()
+      material.dispose();
 
-      renderer.dispose()
+      renderer.dispose();
 
-      renderer.domElement.remove()
-    }
-  }, [])
+      renderer.domElement.remove();
+    };
+  }, []);
 
-  return <div className="dot-plane" ref={mountRef} aria-hidden="true" />
+  return <div className="dot-plane" ref={mountRef} aria-hidden="true" />;
 }
 
 function Header() {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <header className="site-header">
@@ -315,7 +321,7 @@ function Header() {
         </button>
       </div>
     </header>
-  )
+  );
 }
 
 const projects = [
@@ -419,109 +425,111 @@ const projects = [
 
     role: "Dashboard design and UI development",
   },
-]
+];
 
 function WorkSection() {
-  const previewRef = useRef<HTMLDivElement>(null)
+  const previewRef = useRef<HTMLDivElement>(null);
 
-  const moveXRef = useRef<((value: number) => void) | null>(null)
+  const moveXRef = useRef<((value: number) => void) | null>(null);
 
-  const moveYRef = useRef<((value: number) => void) | null>(null)
+  const moveYRef = useRef<((value: number) => void) | null>(null);
 
-  const dialogRef = useRef<HTMLDialogElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const [activeProject, setActiveProject] =
-    useState<typeof projects[number] | null>(null)
+  const [activeProject, setActiveProject] = useState<
+    (typeof projects)[number] | null
+  >(null);
 
-  const [selectedProject, setSelectedProject] =
-    useState<typeof projects[number] | null>(null)
+  const [selectedProject, setSelectedProject] = useState<
+    (typeof projects)[number] | null
+  >(null);
 
   useEffect(() => {
-    if (!selectedProject) return
+    if (!selectedProject) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return
+      if (event.key !== "Escape") return;
 
-      event.preventDefault()
+      event.preventDefault();
 
-      setSelectedProject(null)
-    }
+      setSelectedProject(null);
+    };
 
-    window.addEventListener("keydown", handleKeyDown)
+    window.addEventListener("keydown", handleKeyDown);
 
-    return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [selectedProject])
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-
-    if (!dialog) return
-
-    if (selectedProject && !dialog.open) dialog.showModal()
-
-    if (!selectedProject && dialog.open) dialog.close()
-  }, [selectedProject])
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [selectedProject]);
 
   useEffect(() => {
-    const preview = previewRef.current
+    const dialog = dialogRef.current;
 
-    if (!preview) return
+    if (!dialog) return;
+
+    if (selectedProject && !dialog.open) dialog.showModal();
+
+    if (!selectedProject && dialog.open) dialog.close();
+  }, [selectedProject]);
+
+  useEffect(() => {
+    const preview = previewRef.current;
+
+    if (!preview) return;
 
     const ctx = gsap.context(() => {
       moveXRef.current = gsap.quickTo(preview, "x", {
         duration: 0.45,
 
         ease: "power3.out",
-      })
+      });
 
       moveYRef.current = gsap.quickTo(preview, "y", {
         duration: 0.45,
 
         ease: "power3.out",
-      })
-    })
+      });
+    });
 
     return () => {
-      ctx.revert()
+      ctx.revert();
 
-      moveXRef.current = null
+      moveXRef.current = null;
 
-      moveYRef.current = null
-    }
-  }, [])
+      moveYRef.current = null;
+    };
+  }, []);
 
   const positionPreview = (event: ReactPointerEvent<HTMLButtonElement>) => {
-    const previewWidth = 300
+    const previewWidth = 300;
 
-    const previewHeight = 230
+    const previewHeight = 230;
 
     const x = Math.min(
       Math.max(event.clientX + 24, 16),
 
       Math.max(16, window.innerWidth - previewWidth - 16),
-    )
+    );
 
     const y = Math.min(
       Math.max(event.clientY - previewHeight / 2, 16),
 
       Math.max(16, window.innerHeight - previewHeight - 16),
-    )
+    );
 
-    moveXRef.current?.(x)
+    moveXRef.current?.(x);
 
-    moveYRef.current?.(y)
-  }
+    moveYRef.current?.(y);
+  };
 
   const showPreview = (
     event: ReactPointerEvent<HTMLButtonElement>,
 
-    project: typeof projects[number],
+    project: (typeof projects)[number],
   ) => {
-    if (event.pointerType === "touch") return
+    if (event.pointerType === "touch") return;
 
-    setActiveProject(project)
+    setActiveProject(project);
 
-    positionPreview(event)
+    positionPreview(event);
 
     gsap.to(previewRef.current, {
       autoAlpha: 1,
@@ -533,11 +541,11 @@ function WorkSection() {
       ease: "power3.out",
 
       overwrite: "auto",
-    })
-  }
+    });
+  };
 
   const hidePreview = () => {
-    setActiveProject(null)
+    setActiveProject(null);
 
     gsap.to(previewRef.current, {
       autoAlpha: 0,
@@ -549,11 +557,11 @@ function WorkSection() {
       ease: "power2.out",
 
       overwrite: "auto",
-    })
-  }
+    });
+  };
 
-  const openProject = (project: typeof projects[number]) => {
-    setActiveProject(null)
+  const openProject = (project: (typeof projects)[number]) => {
+    setActiveProject(null);
 
     gsap.to(previewRef.current, {
       autoAlpha: 0,
@@ -565,12 +573,12 @@ function WorkSection() {
       ease: "power2.out",
 
       overwrite: "auto",
-    })
+    });
 
-    setSelectedProject(project)
-  }
+    setSelectedProject(project);
+  };
 
-  const closeProject = () => setSelectedProject(null)
+  const closeProject = () => setSelectedProject(null);
 
   return (
     <>
@@ -637,7 +645,7 @@ function WorkSection() {
         onCancel={closeProject}
         onClose={closeProject}
         onClick={(event) => {
-          if (event.target === event.currentTarget) closeProject()
+          if (event.target === event.currentTarget) closeProject();
         }}
       >
         <button
@@ -681,58 +689,52 @@ function WorkSection() {
         )}
       </dialog>
     </>
-  )
+  );
 }
 
 export default function App() {
-  const rootRef = useRef<HTMLElement>(null)
+  const rootRef = useRef<HTMLElement>(null);
 
-  const testimonialSwiperRef = useRef<SwiperInstance | null>(null)
+  const shouldReduceMotion = useReducedMotion();
 
-  const testimonialProgressRef = useRef<HTMLSpanElement>(null)
+  const testimonialSwiperRef = useRef<SwiperInstance | null>(null);
 
-  const [contactStatus, setContactStatus] = useState("")
+  const testimonialProgressRef = useRef<HTMLSpanElement>(null);
+
+  const [contactStatus, setContactStatus] = useState("");
 
   const sendContactEmail = (event: ReactFormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+    event.preventDefault();
 
-    const form = event.currentTarget
+    const form = event.currentTarget;
 
-    const data = new FormData(form)
+    const data = new FormData(form);
 
-    const name = String(data.get("name") ?? "").trim()
+    const name = String(data.get("name") ?? "").trim();
 
-    const email = String(data.get("email") ?? "").trim()
+    const email = String(data.get("email") ?? "").trim();
 
-    const subject = String(data.get("subject") ?? "").trim()
+    const subject = String(data.get("subject") ?? "").trim();
 
-    const message = String(data.get("message") ?? "").trim()
+    const message = String(data.get("message") ?? "").trim();
 
-    const body = [
-      `Name: ${name}`,
+    const body = [`Name: ${name}`, `Email: ${email}`, "", message].join("\n");
 
-      `Email: ${email}`,
-
-      "",
-
-      message,
-    ].join("\n")
-
-    const mailto = `mailto:jordannares21@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    const mailto = `mailto:jordannares21@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     setContactStatus(
       "Your email app is opening with the message ready to send.",
-    )
+    );
 
-    window.location.href = mailto
-  }
+    window.location.href = mailto;
+  };
 
   useEffect(() => {
     const reduceMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches
+    ).matches;
 
-    if (reduceMotion) return
+    if (reduceMotion) return;
 
     const ctx = gsap.context(() => {
       gsap.from(".site-header", {
@@ -743,7 +745,7 @@ export default function App() {
         duration: 0.8,
 
         ease: "power3.out",
-      })
+      });
 
       gsap.from(".portrait-wrap", {
         opacity: 0,
@@ -755,7 +757,7 @@ export default function App() {
         delay: 0.15,
 
         ease: "power2.out",
-      })
+      });
 
       gsap.from(".gs-reveal", {
         y: 28,
@@ -769,7 +771,7 @@ export default function App() {
         delay: 0.35,
 
         ease: "power3.out",
-      })
+      });
 
       gsap.from(".feature-card", {
         x: -45,
@@ -783,7 +785,7 @@ export default function App() {
         delay: 1.5,
 
         ease: "back.out(1.5)",
-      })
+      });
 
       gsap.from(".availability", {
         x: -45,
@@ -797,7 +799,7 @@ export default function App() {
         delay: 1,
 
         ease: "back.out(1.5)",
-      })
+      });
 
       gsap.from(".art-mark", {
         x: 50,
@@ -809,7 +811,7 @@ export default function App() {
         delay: 0.85,
 
         ease: "power3.out",
-      })
+      });
 
       gsap.utils.toArray<HTMLElement>(".section-reveal").forEach((section) => {
         gsap.from(section, {
@@ -828,12 +830,12 @@ export default function App() {
 
             once: true,
           },
-        })
-      })
-    }, rootRef)
+        });
+      });
+    }, rootRef);
 
-    return () => ctx.revert()
-  }, [])
+    return () => ctx.revert();
+  }, []);
 
   return (
     <main id="top" className="portfolio" ref={rootRef}>
@@ -887,10 +889,40 @@ export default function App() {
         <div className="intro gs-reveal">
           Hey, I’m <span>Jordan.</span>
         </div>
-        <h1 className="hero-title gs-reveal">
-          UI/UX DEVELOPER &amp;
-          <br />
-          WEB DESIGNER
+        <h1 className="hero-title" aria-label="UI/UX DEVELOPER & WEB DESIGNER">
+          {heroTitleLines.map((line, lineIndex) => (
+            <span
+              className="hero-title-line"
+              aria-hidden="true"
+              key={lineIndex}
+            >
+              {line.map((word, wordIndex) => {
+                const wordIndexInTitle =
+                  lineIndex === 0 ? wordIndex : wordIndex + 3;
+
+                return (
+                  <span className="hero-title-word" key={word}>
+                    <motion.span
+                      className="hero-title-word-inner"
+                      initial={shouldReduceMotion ? false : { y: "110%" }}
+                      animate={{ y: 0 }}
+                      transition={{
+                        duration: 0.8,
+
+                        delay: shouldReduceMotion
+                          ? 0
+                          : 0.35 + wordIndexInTitle * 0.1,
+
+                        ease: "easeOut",
+                      }}
+                    >
+                      {word}
+                    </motion.span>
+                  </span>
+                );
+              })}
+            </span>
+          ))}
         </h1>
 
         <div className="hero-copy">
@@ -1270,5 +1302,5 @@ export default function App() {
         </div>
       </div>
     </main>
-  )
+  );
 }

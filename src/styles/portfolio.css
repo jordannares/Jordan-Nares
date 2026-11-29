@@ -283,6 +283,20 @@ button {
   letter-spacing: -3.7px;
   font-weight: 700;
 }
+.hero-title-line {
+  display: block;
+}
+.hero-title-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.hero-title-word + .hero-title-word {
+  margin-left: 0.22em;
+}
+.hero-title-word-inner {
+  display: block;
+}
 .hero-copy {
   position: absolute;
   z-index: 8;
