@@ -21,3 +21,4 @@ logs/
 
 .vercel
 .env*
+!.env.example
