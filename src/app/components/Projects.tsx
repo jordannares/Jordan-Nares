@@ -10,8 +10,7 @@ export const projects = [
     category: "Website redesign",
     year: "2024",
     preview: "/assets/bop.png",
-    description:
-      "A calm mobile healthcare experience focused on making everyday care easier to navigate.",
+    description: "",
     role: "Product redesign and UI development",
   },
   {
@@ -20,8 +19,7 @@ export const projects = [
     category: "Mobile Application",
     year: "2024",
     preview: "/assets/cp-app.png",
-    description:
-      "A calm mobile healthcare experience focused on making everyday care easier to navigate.",
+    description: "",
     role: "Product design and UI development",
   },
   {
@@ -30,8 +28,7 @@ export const projects = [
     category: "Website redesign",
     year: "2024",
     preview: "/assets/my-internet-support.png",
-    description:
-      "A calm mobile healthcare experience focused on making everyday care easier to navigate.",
+    description: "",
     role: "Website design and UI development",
   },
   {
@@ -40,8 +37,7 @@ export const projects = [
     category: "Mobile application",
     year: "2021",
     preview: "/assets/pulse-health-preview2.png",
-    description:
-      "A calm mobile healthcare experience focused on making everyday care easier to navigate.",
+    description: "",
     role: "Product design and UI development",
   },
   {
@@ -50,8 +46,7 @@ export const projects = [
     category: "Website design",
     year: "2021",
     preview: "/assets/common-ground-preview2.png",
-    description:
-      "A warm, editorial storefront for considered homeware and everyday objects.",
+    description: "",
     role: "Website design and UI development",
   },
   {
