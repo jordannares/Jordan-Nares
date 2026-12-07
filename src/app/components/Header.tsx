@@ -1,6 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
-import * as THREE from "three";
+import { useEffect, useRef, useState } from "react"
+
+import { motion, useReducedMotion } from "motion/react"
+
+import * as THREE from "three"
+
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -9,13 +12,15 @@ import {
   ExternalLink,
   Menu,
   X,
-} from "lucide-react";
-import ParticlePortrait from "./ParticlePortrait.tsx";
+} from "lucide-react"
+
+import ParticlePortrait from "./ParticlePortrait.tsx"
 
 const heroTitleLines = [
   ["UI/UX", "DEVELOPER", "&"],
+
   ["WEB", "DESIGNER"],
-];
+]
 
 function InstagramIcon() {
   return (
@@ -38,126 +43,188 @@ function InstagramIcon() {
       <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
       <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
     </svg>
-  );
+  )
 }
 
 function DottedPlane() {
-  const mountRef = useRef<HTMLDivElement>(null);
+  const mountRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return;
+    const mount = mountRef.current
 
-    const canvas = document.createElement("canvas");
-    const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-    if (!context) return;
+    if (!mount) return
 
-    let renderer: THREE.WebGLRenderer;
+    const canvas = document.createElement("canvas")
+
+    const context = canvas.getContext("webgl2") ?? canvas.getContext("webgl")
+
+    if (!context) return
+
+    let renderer: THREE.WebGLRenderer
+
     try {
       renderer = new THREE.WebGLRenderer({
         canvas,
+
         context,
+
         alpha: true,
+
         antialias: false,
+
         powerPreference: "low-power",
-      });
+      })
     } catch {
-      return;
+      return
     }
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-    camera.position.z = 6;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
-    renderer.setClearColor(0x000000, 0);
-    mount.appendChild(renderer.domElement);
+    const scene = new THREE.Scene()
 
-    const points: number[] = [];
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
+
+    camera.position.z = 6
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25))
+
+    renderer.setClearColor(0x000000, 0)
+
+    mount.appendChild(renderer.domElement)
+
+    const points: number[] = []
+
     for (let y = -2.3; y <= 2.3; y += 0.44) {
-      for (let x = -2.3; x <= 2.3; x += 0.44) points.push(x, y, 0);
+      for (let x = -2.3; x <= 2.3; x += 0.44) points.push(x, y, 0)
     }
 
-    const geometry = new THREE.BufferGeometry();
+    const geometry = new THREE.BufferGeometry()
+
     geometry.setAttribute(
       "position",
+
       new THREE.Float32BufferAttribute(points, 3),
-    );
+    )
+
     const material = new THREE.PointsMaterial({
       color: 0xe9e9ed,
+
       size: 0.075,
+
       sizeAttenuation: true,
-    });
-    const plane = new THREE.Points(geometry, material);
-    plane.rotation.z = -0.18;
-    scene.add(plane);
+    })
+
+    const plane = new THREE.Points(geometry, material)
+
+    plane.rotation.z = -0.18
+
+    scene.add(plane)
 
     const resize = () => {
-      const { width, height } = mount.getBoundingClientRect();
-      renderer.setSize(width, height);
-      camera.aspect = width / height;
-      camera.updateProjectionMatrix();
-    };
+      const { width, height } = mount.getBoundingClientRect()
 
-    resize();
+      renderer.setSize(width, height)
 
-    let frame = 0;
-    let isVisible = true;
-    let isPageVisible = !document.hidden;
-    let lastRender = 0;
+      camera.aspect = width / height
+
+      camera.updateProjectionMatrix()
+    }
+
+    resize()
+
+    let frame = 0
+
+    let isVisible = true
+
+    let isPageVisible = !document.hidden
+
+    let lastRender = 0
 
     const animate = (time: number) => {
-      frame = 0;
-      if (!isVisible || !isPageVisible) return;
+      frame = 0
+
+      if (!isVisible || !isPageVisible) return
 
       if (time - lastRender >= 1000 / 30) {
-        plane.rotation.z -= 0.00035;
-        renderer.render(scene, camera);
-        lastRender = time;
+        plane.rotation.z -= 0.00035
+
+        renderer.render(scene, camera)
+
+        lastRender = time
       }
 
-      frame = requestAnimationFrame(animate);
-    };
+      frame = requestAnimationFrame(animate)
+    }
 
-    frame = requestAnimationFrame(animate);
-    window.addEventListener("resize", resize);
+    frame = requestAnimationFrame(animate)
+
+    window.addEventListener("resize", resize)
 
     const visibilityObserver = new IntersectionObserver(
       ([entry]) => {
-        isVisible = entry.isIntersecting;
+        isVisible = entry.isIntersecting
+
         if (isVisible && isPageVisible && !frame) {
-          frame = requestAnimationFrame(animate);
+          frame = requestAnimationFrame(animate)
         }
       },
+
       { rootMargin: "100px" },
-    );
-    visibilityObserver.observe(mount);
+    )
+
+    visibilityObserver.observe(mount)
 
     const onVisibilityChange = () => {
-      isPageVisible = !document.hidden;
+      isPageVisible = !document.hidden
+
       if (isPageVisible && isVisible && !frame) {
-        frame = requestAnimationFrame(animate);
+        frame = requestAnimationFrame(animate)
       }
-    };
-    document.addEventListener("visibilitychange", onVisibilityChange);
+    }
+
+    document.addEventListener("visibilitychange", onVisibilityChange)
 
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-      visibilityObserver.disconnect();
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
-      renderer.domElement.remove();
-    };
-  }, []);
+      cancelAnimationFrame(frame)
 
-  return <div className="dot-plane" ref={mountRef} aria-hidden="true" />;
+      window.removeEventListener("resize", resize)
+
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+
+      visibilityObserver.disconnect()
+
+      geometry.dispose()
+
+      material.dispose()
+
+      renderer.dispose()
+
+      renderer.domElement.remove()
+    }
+  }, [])
+
+  return <div className="dot-plane" ref={mountRef} aria-hidden="true" />
 }
 
+const mainNavigation = [
+  { section: "work", label: "Works", href: "#work" },
+  { section: "about", label: "About me", href: "#about" },
+  { section: "services", label: "Services", href: "#services" },
+  { section: "contact", label: "Contact me", href: "#contact" },
+] as const
+
+type MainNavigationSection = typeof mainNavigation[number]["section"]
+
 export default function Header() {
-  const [open, setOpen] = useState(false);
-  const shouldReduceMotion = useReducedMotion();
+  const [open, setOpen] = useState(false)
+
+  const [activeNav, setActiveNav] = useState<MainNavigationSection>("work")
+
+  const shouldReduceMotion = useReducedMotion()
+
+  const handleNavigationClick = (section: MainNavigationSection) => {
+    setActiveNav(section)
+
+    setOpen(false)
+  }
 
   return (
     <>
@@ -170,18 +237,17 @@ export default function Header() {
             className={open ? "nav-links is-open" : "nav-links"}
             aria-label="Main navigation"
           >
-            <a className="active" href="#work" onClick={() => setOpen(false)}>
-              Works
-            </a>
-            <a href="#about" onClick={() => setOpen(false)}>
-              About me
-            </a>
-            <a href="#services" onClick={() => setOpen(false)}>
-              Services
-            </a>
-            <a href="#contact" onClick={() => setOpen(false)}>
-              Contact me
-            </a>
+            {mainNavigation.map(({ section, label, href }) => (
+              <a
+                key={section}
+                className={activeNav === section ? "active" : undefined}
+                href={href}
+                onClick={() => handleNavigationClick(section)}
+                aria-current={activeNav === section ? "location" : undefined}
+              >
+                {label}
+              </a>
+            ))}
           </nav>
           <div className="social-links">
             <a
@@ -279,7 +345,7 @@ export default function Header() {
             >
               {line.map((word, wordIndex) => {
                 const wordIndexInTitle =
-                  lineIndex === 0 ? wordIndex : wordIndex + 3;
+                  lineIndex === 0 ? wordIndex : wordIndex + 3
 
                 return (
                   <span className="hero-title-word" key={word}>
@@ -289,16 +355,18 @@ export default function Header() {
                       animate={{ y: 0 }}
                       transition={{
                         duration: 0.8,
+
                         delay: shouldReduceMotion
                           ? 0
                           : 0.35 + wordIndexInTitle * 0.1,
+
                         ease: "easeOut",
                       }}
                     >
                       {word}
                     </motion.span>
                   </span>
-                );
+                )
               })}
             </span>
           ))}
@@ -335,5 +403,5 @@ export default function Header() {
         </div>
       </section>
     </>
-  );
+  )
 }
